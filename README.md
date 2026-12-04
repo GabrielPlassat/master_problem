@@ -49,7 +49,7 @@ de communs, solutions, acteurs et données ouvertes, sans passer par les phases 
 ## 🧩 Utiliser la méthode directement dans Claude (Skill)
 
 Pas envie de déployer l'application ? La méthode existe aussi en **Skill Claude**, à installer en
-2 minutes dans son compte : voir le dossier [`skill/`](skill/) (licence CC BY 4.0).
+2 minutes dans son compte : voir le dossier [`skill/`](skill/) (licence CC BY-SA 4.0).
 
 ## 💾 Sauvegarder et reprendre
 

@@ -48,9 +48,10 @@ La Skill suit le format ouvert *Agent Skills* : elle fonctionne aussi dans Claud
 
 ## Licence
 
-La Skill est sous licence [Creative Commons Attribution 4.0 (CC BY 4.0)](LICENSE) :
-vous pouvez la réutiliser, l'adapter (à l'énergie, au bâtiment, à l'eau…) et la partager,
-y compris commercialement, **à condition de citer l'auteur** :
-*« Méthode “Trouver le bon sous-problème”, Gabriel Plassat — github.com/GabrielPlassat/master_problem »*.
+La Skill est sous licence [Creative Commons Attribution - Partage dans les mêmes conditions 4.0
+(CC BY-SA 4.0)](LICENSE) : vous pouvez la réutiliser, l'adapter (à l'énergie, au bâtiment, à l'eau…)
+et la partager, y compris commercialement, **à condition** :
+- de **citer l'auteur** : *« Méthode “Trouver le bon sous-problème”, Gabriel Plassat — github.com/GabrielPlassat/master_problem »* ;
+- de **diffuser vos versions modifiées sous la même licence**, pour qu'elles restent ouvertes à leur tour.
 
 Vous l'avez adaptée ou améliorée ? Ouvrez une *issue* ou une *pull request* sur ce dépôt.
