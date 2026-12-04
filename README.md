@@ -46,6 +46,11 @@ Dès l'accueil, le bouton **« Saisir mon problème »** mène à l'étape 7. Co
 (et, si vous le souhaitez, son contexte et vos indicateurs), puis lancez directement la recherche
 de communs, solutions, acteurs et données ouvertes, sans passer par les phases 1 à 6.
 
+## 🧩 Utiliser la méthode directement dans Claude (Skill)
+
+Pas envie de déployer l'application ? La méthode existe aussi en **Skill Claude**, à installer en
+2 minutes dans son compte : voir le dossier [`skill/`](skill/) (licence CC BY 4.0).
+
 ## 💾 Sauvegarder et reprendre
 
 - **💾 Sauvegarder ma progression** (en bas de chaque page et dans la barre latérale) télécharge un
