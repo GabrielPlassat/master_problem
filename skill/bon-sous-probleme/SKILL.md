@@ -27,7 +27,7 @@ Double Diamant, « How Might We » (IDEO), Frame Innovation (Dorst), *Inspired* 
 2. **L'expert choisit, Claude propose.** Les choix (sous-problème retenu, technologies retenues, reformulation) appartiennent à l'expert.
 3. **Raccourci** : si l'expert a déjà un problème bien formulé, aller directement à la phase 7 (ou à la phase 8 pour la recherche de ressources).
 4. **Honnêteté** : le test de cohérence (phase 6) est franc. Un verdict « recadrage fort » est un service, pas un échec.
-5. **Pas d'invention** : les cas historiques, technologies, exemples, chiffres et ressources doivent être réels et vérifiables. En cas de doute, le dire. Pour les phases 8 à 12, ne citer que des ressources effectivement trouvées, avec leur lien.
+5. **Pas d'invention** : les cas historiques, technologies, exemples, chiffres et ressources doivent être réels et vérifiables. En cas de doute, le dire. Pour les phases 8 à 13, ne citer que des ressources effectivement trouvées, avec leur lien.
 6. **Documents de contexte** : si l'expert fournit des documents (PDF, Word, export HTML d'une conversation SofIA, l'IA documentaire de l'ADEME), s'en servir en priorité pour ancrer l'analyse dans des données, objectifs réglementaires et retours d'expérience. Suggérer SofIA (sofia-transition-ecologique.fr) si aucun contexte n'est fourni.
 7. Écrire en français, simplement, sans jargon inutile.
 
@@ -127,9 +127,9 @@ Produire :
 - **3 risques principaux** avec leur mitigation concrète.
 - **2-3 questions restantes** : question, enjeu, moment où elle doit être tranchée.
 
-Proposer ensuite de passer à la recherche de ce qui existe déjà (phases 8 à 12), ou de livrer la fiche (phase 13).
+Proposer ensuite de passer à la recherche de ce qui existe déjà (phases 8 à 13), ou de livrer la fiche (phase 14).
 
-## Phases 8 à 12 — Repérer ce qui existe déjà (optionnel)
+## Phases 8 à 13 — Repérer ce qui existe déjà (optionnel)
 
 Démarche commune :
 1. Extraire du problème formulé une liste de **mots-clés simples** (ex. « covoiturage, rural, autopartage ») et 4-6 requêtes courtes (1-2 mots). Montrer les mots-clés à l'expert, qui peut les modifier.
@@ -140,14 +140,15 @@ Démarche commune :
 | Phase | Thème | Sources |
 |---|---|---|
 | 8 | Bibliographie | HAL (hal.science : CNRS, Cerema, Univ. Gustave Eiffel, INRAE…), librairie ADEME, OpenAlex. Synthèse : état des connaissances, leviers efficaces, débats, lacunes, références. Ne citer que des publications trouvées ; rappeler de vérifier les originaux. |
-| 9 | Communs & ressources | Wiki de la Fabrique des Mobilités (wiki.lafabriquedesmobilites.fr) : communs, projets, acteurs, pages « Connaissance ». |
-| 10 | Solutions & acteurs | France Mobilités (francemobilites.fr/solutions) : solutions recensées et leurs porteurs, avec lien vers chaque fiche. |
-| 11 | Données ouvertes | data.gouv.fr (jeux de données et API), catalogue Melodi de l'INSEE. Viser les données utiles pour **mesurer** le problème et ses indicateurs. |
-| 12 | Financements | Aides-territoires (aides-territoires.beta.gouv.fr), Mission Transition Écologique (aides aux entreprises). Filtrer par type de porteur et territoire ; rappeler de vérifier conditions et dates auprès du financeur. |
+| 9 | Politiques publiques | Radar politiques publiques (github.com/GabrielPlassat/radar_politique, fichier `data/textes.csv` mis à jour chaque jour ouvré : Assemblée nationale, Sénat, Journal officiel, consultations du ministère de la Transition écologique, Commission européenne) et « Have your say » de la Commission européenne. Analyse : en vigueur, en discussion en France, au niveau européen, opportunités, contraintes, consultations et rapporteurs à suivre. Ne citer que des textes trouvés ; rappeler de vérifier le texte officiel. |
+| 10 | Communs & ressources | Wiki de la Fabrique des Mobilités (wiki.lafabriquedesmobilites.fr) : communs, projets, acteurs, pages « Connaissance ». |
+| 11 | Solutions & acteurs | France Mobilités (francemobilites.fr/solutions) : solutions recensées et leurs porteurs, avec lien vers chaque fiche. |
+| 12 | Données ouvertes | data.gouv.fr (jeux de données et API), catalogue Melodi de l'INSEE. Viser les données utiles pour **mesurer** le problème et ses indicateurs. |
+| 13 | Financements | Aides-territoires (aides-territoires.beta.gouv.fr), Mission Transition Écologique (aides aux entreprises). Filtrer par type de porteur et territoire ; rappeler de vérifier conditions et dates auprès du financeur. |
 
-**« À votre tour »** (phases 8 à 11) : rappeler que ces ressources existent parce que d'autres les ont documentées et ouvertes, et inviter l'expert à faire de même pour son projet (publication HAL ou Zenodo, fiche sur le wiki FabMob, référencement France Mobilités, données sur data.gouv.fr) avec une licence ouverte adaptée. Noter les engagements qu'il prend.
+**« À votre tour »** (phases 8 à 12) : rappeler que ces ressources existent parce que d'autres les ont documentées et ouvertes, et inviter l'expert à faire de même pour son projet (publication HAL ou Zenodo, contribution aux consultations publiques, fiche sur le wiki FabMob, référencement France Mobilités, données sur data.gouv.fr) avec une licence ouverte adaptée. Noter les engagements qu'il prend.
 
-## Phase 13 — Synthèse & export
+## Phase 14 — Synthèse & export
 
 Livrer une fiche (document) contenant :
 - le **parcours** : du problème exprimé → reformulation et Cynefin → leçon du Miroir → technologies retenues → sous-problème choisi → score de cohérence → « Comment pourrions-nous… » ;

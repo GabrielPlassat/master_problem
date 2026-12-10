@@ -814,3 +814,123 @@ def biblio_candidates(queries_fr: list[str], queries_en: list[str],
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{name} : {e}")
     return out, errors
+
+
+# ════════════════════════════════════════════════════════════════════════════════
+# POLITIQUES PUBLIQUES : RADAR POLITIQUE + « HAVE YOUR SAY » (COMMISSION EUROPÉENNE)
+# ════════════════════════════════════════════════════════════════════════════════
+# Le Radar politiques publiques (https://github.com/GabrielPlassat/radar_politique) collecte
+# chaque matin les textes de l'Assemblée nationale, du Sénat, du Journal officiel, des
+# consultations du ministère de la Transition écologique et de la Commission européenne
+# qui touchent le transport et la mobilité. On lit directement son fichier de résultats.
+RADAR_CSV = "https://raw.githubusercontent.com/GabrielPlassat/radar_politique/main/data/textes.csv"
+RADAR_REPO = "https://github.com/GabrielPlassat/radar_politique"
+EU_API = "https://ec.europa.eu/info/law/better-regulation/brpapi/searchInitiatives"
+EU_TYPES = {"PROP_REG": "Proposition de règlement", "PROP_DIR": "Proposition de directive",
+            "REG_IMPL": "Règlement d'exécution", "REG_DEL": "Règlement délégué",
+            "COMMUNIC": "Communication", "SWD": "Document de travail", "PROP_DEC": "Proposition de décision",
+            "DEC_IMPL": "Décision d'exécution", "RECOMMENDATION": "Recommandation", "REPORT": "Rapport",
+            "WHITE_PAPER": "Livre blanc", "GREEN_PAPER": "Livre vert"}
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def radar_index() -> list[dict]:
+    """Textes suivis par le Radar politiques publiques (mis à jour chaque jour ouvré)."""
+    import csv
+    import io
+    r = requests.get(RADAR_CSV, timeout=60)
+    r.raise_for_status()
+    records = []
+    for x in csv.DictReader(io.StringIO(r.content.decode("utf-8"))):
+        titre, resume, themes = x.get("titre", ""), x.get("resume", ""), x.get("themes", "")
+        records.append({
+            "id": "radar_" + x.get("id", ""),
+            "source": x.get("source", ""),
+            "categorie": x.get("categorie", ""),
+            "type": x.get("type", ""),
+            "titre": titre,
+            "resume": resume[:500],
+            "url": x.get("url", ""),
+            "date": x.get("date_etape") or x.get("date") or "",
+            "etape": x.get("etape", ""),
+            "statut": x.get("statut", ""),
+            # Les rapporteurs non résolus par le radar restent sous forme d'identifiant (PA123456) : on les retire
+            "rapporteurs": ", ".join(n.strip() for n in (x.get("rapporteurs") or "").split(",")
+                                     if n.strip() and not re.fullmatch(r"PA\d+", n.strip())),
+            "themes": themes,
+            "_idx": _idx(titre=(titre, 3.0), themes=(themes, 1.5), resume=(resume, 1.0),
+                         etape=(x.get("etape", ""), 0.5)),
+        })
+    return records
+
+
+def eu_search(queries_en: list[str], size: int = 10) -> list[dict]:
+    """Initiatives de la Commission européenne (« Have your say »), recherche par mots-clés en anglais."""
+    def one(q):
+        try:
+            d = _get_json(EU_API, {"text": q, "size": size, "language": "FR"}, timeout=40, tries=2)
+            return (d.get("initiativeResultDtoPage") or {}).get("content") or []
+        except RuntimeError:
+            return []
+
+    seen, out = set(), []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for items in ex.map(one, queries_en[:5]):
+            for it in items:
+                iid = it.get("id")
+                if iid is None:
+                    continue
+                iid = str(int(iid)) if isinstance(iid, float) else str(iid)
+                if iid in seen or (it.get("initiativeStatus") or "ACTIVE").upper() != "ACTIVE":
+                    continue
+                seen.add(iid)
+                titre = it.get("shortTitle") or ""
+                for t in it.get("initiativeTranslations") or []:
+                    if t.get("language") == "FR" and t.get("field") == "SHORT_TITLE" and t.get("value"):
+                        titre = t["value"]
+                statuts = it.get("currentStatuses") or []
+                cur = next((s for s in statuts if s.get("isCurrent")), statuts[0] if statuts else {})
+                stade = (cur.get("frontEndStage") or "").upper()
+                ouvert = (cur.get("receivingFeedbackStatus") or "").upper() == "OPEN"
+                fin = str(cur.get("feedbackEndDate") or "")[:10]
+                if "ADOPTION" in stade:
+                    statut, etape = "En voie d'adoption", "Proposition adoptée par la Commission"
+                elif "FINAL" in stade or "ADOPTED" in stade:
+                    statut, etape = "Publié / voté", "Acte adopté"
+                else:
+                    statut, etape = "En projet", "Préparation par la Commission"
+                if ouvert and fin:
+                    etape += f" — consultation OUVERTE jusqu'au {fin}"
+                snippet = strip_html(it.get("snippet") or "")
+                out.append({
+                    "id": "eu_" + iid, "source": "Commission UE", "categorie": "Europe",
+                    "type": EU_TYPES.get(it.get("foreseenActType") or "", it.get("foreseenActType") or "Initiative"),
+                    "titre": strip_html(titre), "resume": snippet[:500],
+                    "url": f"https://ec.europa.eu/info/law/better-regulation/have-your-say/initiatives/{iid}_fr",
+                    "date": str(cur.get("feedbackStartDate") or "")[:10], "etape": etape, "statut": statut,
+                    "rapporteurs": "", "themes": "",
+                    "_idx": _idx(titre=(titre, 3.0), resume=(snippet, 1.0)),
+                })
+    return out
+
+
+def policy_candidates(keywords: list[str], queries_en: list[str]) -> tuple[list[dict], list[str]]:
+    """Textes du radar (France + Europe) et initiatives européennes liés au problème."""
+    errors, out, seen = [], [], set()
+    try:
+        out += preselect(radar_index(), keywords, 30, min_score=1.0)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"Radar politiques publiques : {e}")
+    if queries_en:
+        try:
+            for r in preselect(eu_search(queries_en), queries_en + keywords, 15, min_score=0.5):
+                out.append(r)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"Commission européenne : {e}")
+    uniq = []
+    for r in out:     # le radar et la recherche UE peuvent remonter la même initiative
+        key = r["url"]
+        if key not in seen:
+            seen.add(key)
+            uniq.append(r)
+    return uniq, errors
