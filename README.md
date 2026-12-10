@@ -6,7 +6,7 @@ repartir de zéro.
 
 ---
 
-## 📐 Les 13 phases
+## 📐 Les 14 phases
 
 | Phase | Nom | Ce qu'elle fait |
 |-------|-----|-----------------|
@@ -18,22 +18,24 @@ repartir de zéro.
 | 6 | Test de Cohérence | Le sous-problème est-il à votre portée ? |
 | 7 | Formulation Finale | « Comment pourrions-nous… », indicateurs, risques |
 | 8 | Bibliographie | Synthèse bibliographique à partir de [HAL](https://hal.science) (CNRS, Cerema, Université Gustave Eiffel, INRAE…), de la [librairie ADEME](https://librairie.ademe.fr) et d'[OpenAlex](https://openalex.org) : état des connaissances, leviers efficaces, débats, lacunes, références |
-| 9 | Communs & Ressources | Communs, projets, acteurs et connaissances du [wiki de la Fabrique des Mobilités](https://wiki.lafabriquedesmobilites.fr) |
-| 10 | Solutions & Acteurs | Solutions recensées par [France Mobilités](https://www.francemobilites.fr/solutions) et leurs porteurs |
-| 11 | Données Ouvertes | Jeux de données et API de [data.gouv.fr](https://www.data.gouv.fr), catalogue [Melodi de l'INSEE](https://catalogue-donnees.insee.fr) |
-| 12 | Financements | Aides publiques ouvertes : [Aides-territoires](https://aides-territoires.beta.gouv.fr) (≈ 3 000 aides) et [Mission Transition Écologique](https://mission-transition-ecologique.beta.gouv.fr) (aides aux entreprises), filtrées par type de porteur et territoire |
-| 13 | Synthèse & Export | Le parcours réalisé (du problème exprimé aux financements), les ressources retenues, une feuille de route avec liens vers chaque ressource, et une fiche Word avec liens cliquables |
+| 9 | Politiques Publiques | Textes en vigueur et en discussion qui concernent le problème : Assemblée nationale, Sénat, Journal officiel, consultations du ministère, Commission européenne, via le [Radar politiques publiques](https://github.com/GabrielPlassat/radar_politique) et « Have your say ». Analyse : opportunités, contraintes, consultations et rapporteurs à suivre |
+| 10 | Communs & Ressources | Communs, projets, acteurs et connaissances du [wiki de la Fabrique des Mobilités](https://wiki.lafabriquedesmobilites.fr) |
+| 11 | Solutions & Acteurs | Solutions recensées par [France Mobilités](https://www.francemobilites.fr/solutions) et leurs porteurs |
+| 12 | Données Ouvertes | Jeux de données et API de [data.gouv.fr](https://www.data.gouv.fr), catalogue [Melodi de l'INSEE](https://catalogue-donnees.insee.fr) |
+| 13 | Financements | Aides publiques ouvertes : [Aides-territoires](https://aides-territoires.beta.gouv.fr) (≈ 3 000 aides) et [Mission Transition Écologique](https://mission-transition-ecologique.beta.gouv.fr) (aides aux entreprises), filtrées par type de porteur et territoire |
+| 14 | Synthèse & Export | Le parcours réalisé (du problème exprimé aux financements), les ressources retenues, une feuille de route avec liens vers chaque ressource, et une fiche Word avec liens cliquables |
 
 Chaque phase comporte un encadré **« ℹ️ À propos de cette étape »** : description, objectifs,
 outils et ressources utilisés.
 
-Dans les phases 8 à 12, l'outil extrait des mots-clés du problème (modifiables), présélectionne les
+Dans les phases 8 à 13, l'outil extrait des mots-clés du problème (modifiables), présélectionne les
 fiches correspondantes dans chaque source, puis Claude choisit les plus pertinentes et explique
 comment s'en servir. Cochez **Retenir** pour les garder dans la fiche finale.
 
-**Contribuer à son tour** : aux phases Bibliographie, Communs, Solutions et Données ouvertes, un encadré
-« À votre tour » rappelle que ces ressources existent parce que d'autres les ont documentées et ouvertes,
-et invite à faire de même pour son projet (publication sur HAL ou Zenodo, fiche sur le wiki de la
+**Contribuer à son tour** : aux phases Bibliographie, Politiques publiques, Communs, Solutions et Données
+ouvertes, un encadré « À votre tour » rappelle que ces ressources existent parce que d'autres les ont
+documentées et ouvertes, et invite à faire de même pour son projet (publication sur HAL ou Zenodo,
+contribution aux consultations publiques, fiche sur le wiki de la
 Fabrique des Mobilités, référencement France Mobilités, données sur data.gouv.fr), avec la licence
 ouverte adaptée. Les engagements cochés apparaissent dans la synthèse, la feuille de route et la fiche Word.
 

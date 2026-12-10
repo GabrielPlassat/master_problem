@@ -16,7 +16,7 @@ Claude déroule alors la méthode **une phase à la fois**, en attendant vos ré
 6. Test de Cohérence (score sur 100)
 7. Formulation finale « Comment pourrions-nous… », indicateurs, actions J+30, risques
 
-Puis, en option : bibliographie, communs (wiki de la Fabrique des Mobilités), solutions
+Puis, en option : bibliographie, politiques publiques (Parlement, Gouvernement, Europe), communs (wiki de la Fabrique des Mobilités), solutions
 (France Mobilités), données ouvertes, financements, et une fiche de synthèse.
 
 ## Installer la Skill dans Claude
@@ -35,7 +35,7 @@ La Skill suit le format ouvert *Agent Skills* : elle fonctionne aussi dans Claud
 |---|---|---|
 | Installation | 2 minutes, dans son compte Claude | Déploiement + clé API |
 | Formulation (phases 1 à 7) | ✅ identique | ✅ |
-| Recherche de ressources (phases 8 à 12) | Par recherche web : plus rapide, moins exhaustive | Lit les catalogues complets (France Mobilités, wiki FabMob, Aides-territoires…) |
+| Recherche de ressources (phases 8 à 13) | Par recherche web : plus rapide, moins exhaustive | Lit les catalogues complets (France Mobilités, wiki FabMob, Aides-territoires…) |
 | Sauvegarde / reprise | Dans la conversation | Fichier JSON |
 
 ## ⚠️ À savoir

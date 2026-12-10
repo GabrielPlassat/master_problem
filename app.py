@@ -73,11 +73,12 @@ PHASES = [
     ("6", "Test de Cohérence",        "Évaluer la faisabilité du sous-problème"),
     ("7", "Formulation Finale",       "Formuler, exporter et agir"),
     ("8", "Bibliographie",             "Ce que dit la recherche publique sur le problème"),
-    ("9", "Communs & Ressources",      "Ce qui existe déjà sur le wiki de la Fabrique des Mobilités"),
-    ("10", "Solutions & Acteurs",      "Solutions déjà déployées, recensées par France Mobilités"),
-    ("11", "Données Ouvertes",         "Données pour mesurer et piloter (data.gouv.fr, INSEE)"),
-    ("12", "Financements",             "Aides publiques ouvertes (Aides-territoires, Mission Transition Écologique)"),
-    ("13", "Synthèse & Export",        "Votre fiche enrichie, prête à partager"),
+    ("9", "Politiques Publiques",      "Textes en cours et en vigueur : Parlement, Gouvernement, Europe"),
+    ("10", "Communs & Ressources",     "Ce qui existe déjà sur le wiki de la Fabrique des Mobilités"),
+    ("11", "Solutions & Acteurs",      "Solutions déjà déployées, recensées par France Mobilités"),
+    ("12", "Données Ouvertes",         "Données pour mesurer et piloter (data.gouv.fr, INSEE)"),
+    ("13", "Financements",             "Aides publiques ouvertes (Aides-territoires, Mission Transition Écologique)"),
+    ("14", "Synthèse & Export",        "Votre fiche enrichie, prête à partager"),
 ]
 
 CYNEFIN_INFO = {
@@ -118,7 +119,7 @@ DEFAULTS = {
     "hmw": "",
     "final_data": {},
     # Phases 8 à 11 — explorer ce qui existe déjà
-    "mots_cles": [],            # mots-clés du problème (partagés par les phases 8 à 12)
+    "mots_cles": [],            # mots-clés du problème (partagés par les phases 8 à 13)
     "requetes_donnees": [],     # requêtes de recherche de données ouvertes
     "wiki_results": {},         # {type: [fiches classées par Claude]}
     "wiki_synthese": "",
@@ -130,6 +131,9 @@ DEFAULTS = {
     "biblio_requetes_en": [],   # requêtes de recherche bibliographique (anglais, pour OpenAlex)
     "biblio_results": [],       # publications sélectionnées par Claude
     "biblio_synthese": {},      # synthèse bibliographique structurée
+    "pol_requetes_en": [],      # recherches « Have your say » (anglais)
+    "pol_results": [],          # textes de politiques publiques sélectionnés par Claude
+    "pol_synthese": {},         # analyse du cadre de politiques publiques
     "fin_results": [],          # aides financières classées par Claude
     "fin_synthese": "",
     "fin_porteur": "Tous types de porteurs",
@@ -386,7 +390,7 @@ def build_save() -> str:
     state = {k: st.session_state.get(k, v) for k, v in DEFAULTS.items()}
     payload = {
         "app": SAVE_APP_ID,
-        "version": 3,
+        "version": 4,
         "saved_at": datetime.now().isoformat(timespec="seconds"),
         "phase_label": PHASES[st.session_state.phase][1],
         "state": state,
@@ -443,13 +447,16 @@ def load_save(raw: bytes) -> str | None:
             and isinstance(payload.get("state"), dict):
         state = dict(payload["state"])
         # Version 2 : pas encore de phase Bibliographie (insérée après la phase 7)
-        if int(payload.get("version") or 2) < 3:
-            for k in ("phase", "max_phase"):
-                try:
-                    if int(state.get(k, 0)) >= 7:
-                        state[k] = int(state[k]) + 1
-                except (TypeError, ValueError):
-                    pass
+        version = int(payload.get("version") or 2)
+        # Phases insérées depuis : Bibliographie (v3, après la phase 7), Politiques publiques (v4, après la 8)
+        for v_min, seuil in ((3, 7), (4, 8)):
+            if version < v_min:
+                for k in ("phase", "max_phase"):
+                    try:
+                        if int(state.get(k, 0)) >= seuil:
+                            state[k] = int(state[k]) + 1
+                    except (TypeError, ValueError):
+                        pass
     else:
         state = export_to_state(payload)
         if state is None:
@@ -603,7 +610,7 @@ PHASE_INFO = {
                        "indicateurs de succès, les trois premières actions, les risques et les questions à "
                        "trancher. Vous pouvez aussi saisir directement un problème déjà formulé.",
         "objectifs": ["Disposer d'un problème bien posé, partageable et mesurable",
-                      "Préparer la recherche de ce qui existe déjà (phases 8 à 12)"],
+                      "Préparer la recherche de ce qui existe déjà (phases 8 à 13)"],
         "outils": ["Claude (formulation)",
                    "« How Might We » (IDEO), Problem Statement Canvas",
                    "Export Word et JSON, sauvegarde de progression"],
@@ -622,6 +629,19 @@ PHASE_INFO = {
                    "Claude (lecture des résumés et synthèse, sans invention de références)"],
     },
     "9": {
+        "description": "L'outil cherche les textes de loi, décrets, rapports parlementaires et initiatives "
+                       "européennes liés au problème, puis Claude analyse le cadre : ce qui est en vigueur, ce qui "
+                       "est en discussion, ce qui se prépare à Bruxelles, et ce que cela ouvre ou contraint pour "
+                       "votre projet.",
+        "objectifs": ["Situer le projet dans le cadre réglementaire et politique",
+                      "Repérer les textes en cours qui créent des opportunités ou des contraintes",
+                      "Identifier les consultations ouvertes et les rapporteurs à solliciter"],
+        "outils": ["Radar politiques publiques : Assemblée nationale, Sénat, Journal officiel, consultations "
+                   "du ministère de la Transition écologique, Commission européenne (mis à jour chaque jour ouvré)",
+                   "« Have your say » de la Commission européenne (recherche directe)",
+                   "Claude (analyse du cadre et des opportunités)"],
+    },
+    "10": {
         "description": "L'outil cherche dans le wiki de la Fabrique des Mobilités les communs, projets, acteurs "
                        "et connaissances liés au problème ; Claude sélectionne les plus utiles.",
         "objectifs": ["Ne pas réinventer ce qui existe déjà en commun",
@@ -629,14 +649,14 @@ PHASE_INFO = {
         "outils": ["Wiki de la Fabrique des Mobilités (≈ 2 500 fiches)",
                    "Claude (sélection et explication)"],
     },
-    "10": {
+    "11": {
         "description": "L'outil cherche dans le catalogue France Mobilités les solutions déjà déployées et "
                        "leurs porteurs ; Claude sélectionne les plus pertinentes.",
         "objectifs": ["Connaître les solutions existantes et leur maturité",
                       "Identifier les acteurs à contacter"],
         "outils": ["France Mobilités (≈ 900 solutions)", "Claude (sélection et explication)"],
     },
-    "11": {
+    "12": {
         "description": "L'outil cherche les jeux de données et API publics utiles pour mesurer la situation de "
                        "départ et suivre vos indicateurs.",
         "objectifs": ["Objectiver le problème avec des données",
@@ -645,7 +665,7 @@ PHASE_INFO = {
                    "Catalogue Melodi de l'INSEE",
                    "Claude (sélection et lien avec vos indicateurs)"],
     },
-    "12": {
+    "13": {
         "description": "L'outil cherche les aides publiques ouvertes selon le type de porteur et le territoire ; "
                        "Claude retient celles auxquelles vous êtes éligible et indique ce qu'elles financent.",
         "objectifs": ["Identifier les financements mobilisables",
@@ -654,7 +674,7 @@ PHASE_INFO = {
                    "Mission Transition Écologique (aides aux entreprises)",
                    "Claude (éligibilité et usage)"],
     },
-    "13": {
+    "14": {
         "description": "Vous retrouvez toutes les ressources retenues ; Claude propose une feuille de route pour "
                        "s'appuyer sur l'existant, et vous exportez une fiche Word complète.",
         "objectifs": ["Rassembler problème, connaissances, ressources et financements",
@@ -702,10 +722,11 @@ def problem_brief() -> str:
 
 
 def reset_exploration():
-    """Nouveau problème : les mots-clés et résultats des phases 8 à 12 ne sont plus valables."""
+    """Nouveau problème : les mots-clés et résultats des phases 8 à 13 ne sont plus valables."""
     for k in ("mots_cles", "requetes_donnees", "wiki_results", "wiki_synthese", "fm_results",
               "fm_synthese", "data_results", "data_synthese", "fin_results", "fin_synthese",
               "biblio_requetes_fr", "biblio_requetes_en", "biblio_results", "biblio_synthese",
+              "pol_requetes_en", "pol_results", "pol_synthese",
               "feuille_route"):
         st.session_state[k] = copy.deepcopy(DEFAULTS[k])
 
@@ -898,6 +919,23 @@ CONTRIB = {
                    "l'auteur).",
         "engagement": "Je publierai les connaissances produites par le projet en accès ouvert",
     },
+    "politique": {
+        "titre": "📤 À votre tour : faites entendre l'expérience de votre projet",
+        "constat": "Ces textes se construisent avec les contributions de ceux qui agissent sur le terrain : "
+                   "consultations publiques, auditions, retours d'expérience. Votre projet produira des "
+                   "résultats concrets ; partagés, ils peuvent éclairer les décisions publiques.",
+        "actions": [
+            "Répondez aux consultations publiques du ministère : "
+            "[consultations-publiques.developpement-durable.gouv.fr](https://www.consultations-publiques.developpement-durable.gouv.fr)",
+            "Donnez votre avis sur les initiatives européennes : "
+            "[Have your say](https://ec.europa.eu/info/law/better-regulation/have-your-say_fr)",
+            "Faites connaître vos résultats aux rapporteurs et missions d'information qui travaillent sur "
+            "le sujet (noms indiqués sur les fiches de l'Assemblée et du Sénat)",
+        ],
+        "licence": "Appuyez vos contributions sur des données et documents ouverts, que chacun peut vérifier "
+                   "et réutiliser.",
+        "engagement": "Je contribuerai aux consultations publiques sur ce sujet",
+    },
     "wiki": {
         "titre": "📤 À votre tour : documentez votre projet et vos communs sur le wiki",
         "constat": "Ces communs, projets et connaissances existent parce que d'autres ont pris le temps de "
@@ -996,11 +1034,12 @@ def cite_retenus(txt: str, idx: dict[str, dict]) -> str:
 def contributions_list() -> list[dict]:
     """Engagements « à votre tour » cochés par l'expert, avec où contribuer."""
     ou = {"biblio": "HAL (hal.science) ou Zenodo, sous CC BY 4.0",
+          "politique": "consultations publiques du ministère et « Have your say » de la Commission européenne",
           "wiki": "wiki de la Fabrique des Mobilités (formulaires Projet, Commun, Connaissance)",
           "fm": "campagne de référencement de France Mobilités (francemobilites.fr/referencement)",
           "data": "data.gouv.fr, sous Licence Ouverte 2.0 ou ODbL"}
     out = []
-    for kind in ("biblio", "wiki", "fm", "data"):
+    for kind in ("biblio", "politique", "wiki", "fm", "data"):
         c = (st.session_state.contributions or {}).get(kind) or {}
         if c.get("engage"):
             out.append({"kind": kind, "engagement": CONTRIB[kind]["engagement"],
@@ -1056,18 +1095,23 @@ def parcours_steps() -> list[dict]:
             f"{len(ss.biblio_results)} référence(s) retenue(s) par l'analyse."
             + (f" Levier clé : {lev}" if lev else ""),
             kept("Bibliographie") or ss.biblio_results[:3])
+    if ss.pol_synthese:
+        add("9", "Politiques publiques", "🏛️",
+            f"{len(ss.pol_results)} texte(s) retenu(s) par l'analyse (Parlement, Gouvernement, Europe)."
+            + (f" {ss.pol_synthese.get('message_cle', '')}" if ss.pol_synthese.get("message_cle") else ""),
+            kept("Politiques publiques") or ss.pol_results[:3])
     nb_wiki = sum(len(v) for v in (ss.wiki_results or {}).values())
     if nb_wiki:
-        add("9", "Communs & ressources", "🧩", f"{nb_wiki} fiche(s) du wiki de la Fabrique des Mobilités.",
+        add("10", "Communs & ressources", "🧩", f"{nb_wiki} fiche(s) du wiki de la Fabrique des Mobilités.",
             kept("Wiki FabMob"))
     if ss.fm_results:
-        add("10", "Solutions & acteurs", "🛠️", f"{len(ss.fm_results)} solution(s) France Mobilités.",
+        add("11", "Solutions & acteurs", "🛠️", f"{len(ss.fm_results)} solution(s) France Mobilités.",
             kept("France Mobilités"))
     if ss.data_results:
-        add("11", "Données ouvertes", "📊", f"{len(ss.data_results)} source(s) de données.",
+        add("12", "Données ouvertes", "📊", f"{len(ss.data_results)} source(s) de données.",
             [x for x in ss.retenus.values() if x.get("origine") in ("data.gouv.fr", "INSEE (Melodi)")])
     if ss.fin_results:
-        add("12", "Financements", "💶", f"{len(ss.fin_results)} aide(s) identifiée(s).", kept("Financements"))
+        add("13", "Financements", "💶", f"{len(ss.fin_results)} aide(s) identifiée(s).", kept("Financements"))
     eng = contributions_list()
     if eng:
         add("→", "Contribuer à son tour", "🤝",
@@ -2591,17 +2635,167 @@ Dans "references", liste 8 à 15 publications réellement utiles, de la plus à 
             st.caption("Synthèse rédigée par Claude à partir des titres et résumés : vérifiez les "
                        "publications originales avant de les citer.")
             contribute_box("biblio")
-            st.button("✅ Continuer vers les communs →", type="primary", on_click=next_phase)
+            st.button("✅ Continuer vers les politiques publiques →", type="primary", on_click=next_phase)
         else:
             contribute_box("biblio")
             st.button("Passer cette étape →", on_click=next_phase)
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# PHASE 7 — COMMUNS & RESSOURCES (wiki de la Fabrique des Mobilités)
+# PHASE 8 — POLITIQUES PUBLIQUES (Radar politique + Commission européenne)
 # ════════════════════════════════════════════════════════════════════════════════
 elif st.session_state.phase == 8:
-    phase_header("9", "Communs & Ressources",
+    phase_header("9", "Politiques Publiques",
+                 "Ce que font le Parlement, le Gouvernement et l'Europe sur votre sujet.")
+
+    if require_problem():
+        st.markdown(f"""
+> Votre projet s'inscrit dans un cadre qui bouge : propositions de loi, décrets, rapports
+> parlementaires, initiatives européennes. Cette étape s'appuie sur le
+> [Radar politiques publiques]({sources.RADAR_REPO}) (Assemblée nationale, Sénat, Journal officiel,
+> consultations du ministère, Commission européenne) et interroge directement
+> [« Have your say »](https://ec.europa.eu/info/law/better-regulation/have-your-say_fr).
+""")
+        keywords_editor()
+        with st.expander("🇪🇺 Recherches européennes, en anglais (modifiables)",
+                         expanded=bool(st.session_state.pol_requetes_en)):
+            st.caption("La Commission européenne répond mieux en anglais. Laissez vide pour que Claude les propose.")
+            en_txt = st.text_area("Recherches « Have your say »", value=", ".join(st.session_state.pol_requetes_en),
+                                  height=60)
+            st.session_state.pol_requetes_en = _split_list(en_txt)
+
+        if st.button("🏛️ Rechercher et analyser les politiques publiques", type="primary", disabled=not API_KEY):
+            if ensure_keywords():
+                if not st.session_state.pol_requetes_en:
+                    prompt = f"""{problem_brief()}
+
+Propose 3 à 5 recherches EN ANGLAIS de 1 à 4 mots pour trouver les initiatives de la Commission européenne
+(« Have your say ») liées à ce problème, avec le vocabulaire des politiques européennes
+(ex : "urban mobility", "active mobility", "road safety", "rural areas").
+Réponds UNIQUEMENT en JSON valide : {{"requetes_en": ["...", "..."]}}"""
+                    data = parse_json(claude(prompt, max_tokens=300))
+                    st.session_state.pol_requetes_en = [str(q).strip() for q in (data or {}).get("requetes_en", [])
+                                                        if str(q).strip()]
+                with st.spinner("Lecture du Radar politiques publiques et de « Have your say »…"):
+                    cands, errors = sources.policy_candidates(st.session_state.mots_cles,
+                                                              st.session_state.pol_requetes_en)
+                for e in errors:
+                    st.warning(f"⚠️ Source inaccessible : {e}")
+                if cands:
+                    by_id = {f"p{i}": c for i, c in enumerate(cands, 1)}
+                    listing = "\n".join(
+                        f"[{pid}] {c['source']} · {c.get('type', '')} · {c.get('statut', '')} · {c.get('date', '')} — "
+                        f"{c['titre']}" + (f" — étape : {c['etape'][:150]}" if c.get("etape") else "")
+                        + (f" — {c['resume'][:250]}" if c.get("resume") else "")
+                        for pid, c in by_id.items())
+                    prompt = f"""{problem_brief()}
+
+Voici des textes de politiques publiques (Assemblée nationale, Sénat, Journal officiel, consultations du
+ministère, Commission européenne) repérés par mots-clés. Beaucoup peuvent être hors sujet.
+
+{listing}
+
+Analyse le cadre de politiques publiques pour l'expert qui traite CE problème, en t'appuyant UNIQUEMENT
+sur ces textes. Cite-les par leur identifiant entre crochets, ex : [p4]. N'invente aucun texte.
+Écarte les textes hors sujet.
+
+Réponds UNIQUEMENT en JSON valide (aucun markdown) :
+{{
+ "message_cle": "1-2 phrases : ce que le cadre actuel change pour le projet",
+ "en_vigueur": ["textes publiés ou votés qui encadrent le sujet, 1 phrase chacun avec citation [pX]"],
+ "en_discussion": ["textes en projet ou en voie d'adoption en France, et ce qu'ils pourraient changer, avec citations"],
+ "europe": ["initiatives européennes à suivre, avec citations"],
+ "opportunites": ["2 à 4 opportunités pour le projet (financement, expérimentation, cadre favorable), avec citations"],
+ "contraintes": ["0 à 3 contraintes ou risques réglementaires, avec citations"],
+ "a_surveiller": "1-2 phrases : échéances, consultations ouvertes, rapporteurs à solliciter",
+ "selection": [{{"id": "p4", "pertinence": "forte" | "moyenne", "pourquoi": "1 phrase", "comment_mobiliser": "1 phrase : suivre, contribuer, s'appuyer dessus, contacter le rapporteur…"}}]
+}}
+Dans "selection", garde 5 à 12 textes réellement liés au problème, du plus au moins important.
+Si aucun texte n'est vraiment lié, dis-le dans "message_cle" et laisse les listes vides."""
+                    with st.spinner(f"Claude analyse les {len(cands)} textes…"):
+                        data = parse_json(claude(prompt, max_tokens=3500, system=(
+                            "Tu es un analyste des politiques publiques, rigoureux et factuel. Tu ne cites que les "
+                            "textes fournis et tu signales les incertitudes. Tu réponds en JSON valide.")))
+                    if data:
+                        sel = []
+                        for item in data.get("selection", []):
+                            c = by_id.get(str(item.get("id", "")).strip())
+                            if c:
+                                sel.append({**c, "ref_id": item["id"], "pertinence": item.get("pertinence", ""),
+                                            "pourquoi": item.get("pourquoi", ""),
+                                            "comment_mobiliser": item.get("comment_mobiliser", "")})
+                        data["_ids"] = {pid: {"titre": c["titre"], "url": c.get("url", "")} for pid, c in by_id.items()}
+                        st.session_state.pol_results = sel
+                        st.session_state.pol_synthese = data
+                elif not errors:
+                    st.warning("Aucun texte trouvé. Essayez d'autres mots-clés.")
+
+        syn = st.session_state.pol_synthese
+        sel = st.session_state.pol_results
+        if syn:
+            ids = syn.get("_ids", {})
+            num = {r["ref_id"]: i for i, r in enumerate(sel, 1)}
+
+            def cite_p(txt: str) -> str:
+                def sub(m):
+                    pid = m.group(1)
+                    if pid in num and sel[num[pid] - 1].get("url"):
+                        return f"[[{num[pid]}]]({sel[num[pid] - 1]['url']})"
+                    if pid in ids and ids[pid].get("url"):
+                        return f"[[↗]]({ids[pid]['url']})"
+                    return ""
+                return re.sub(r"\[(p\d+)\]", sub, txt or "")
+
+            st.divider()
+            st.subheader("🏛️ Analyse du cadre de politiques publiques")
+            if syn.get("message_cle"):
+                st.info(cite_p(syn["message_cle"]))
+            c1, c2 = st.columns(2)
+            with c1:
+                for titre_s, cle in [("📜 En vigueur", "en_vigueur"), ("⏳ En discussion en France", "en_discussion"),
+                                     ("🇪🇺 Au niveau européen", "europe")]:
+                    if syn.get(cle):
+                        st.markdown(f"**{titre_s}**")
+                        for e in syn[cle]:
+                            st.markdown(f"- {cite_p(e)}")
+            with c2:
+                if syn.get("opportunites"):
+                    st.markdown("**✅ Opportunités pour le projet**")
+                    for e in syn["opportunites"]:
+                        st.markdown(f"- {cite_p(e)}")
+                if syn.get("contraintes"):
+                    st.markdown("**⚠️ Contraintes et risques**")
+                    for e in syn["contraintes"]:
+                        st.markdown(f"- {cite_p(e)}")
+                if syn.get("a_surveiller"):
+                    st.markdown("**👁️ À surveiller**")
+                    st.warning(cite_p(syn["a_surveiller"]))
+
+            if sel:
+                st.subheader(f"📑 Textes ({len(sel)})")
+                for i, r in enumerate(sel, 1):
+                    r2 = dict(r)
+                    r2["titre"] = f"[{i}] {r['titre']}"
+                    show_item(r2, "Politiques publiques", [
+                        r.get("source", ""), r.get("type", ""), r.get("statut", ""),
+                        r.get("date", ""), (r.get("etape") or "")[:120],
+                        f"Rapporteurs : {r['rapporteurs']}" if r.get("rapporteurs") else "",
+                    ])
+            st.caption("Analyse rédigée par Claude à partir des titres et étapes des textes : vérifiez toujours "
+                       "le texte officiel. Le radar suit les sujets transport et mobilité ; un texte hors de ce "
+                       "champ peut manquer.")
+            contribute_box("politique")
+            st.button("✅ Continuer vers les communs →", type="primary", on_click=next_phase)
+        else:
+            contribute_box("politique")
+            st.button("Passer cette étape →", on_click=next_phase)
+
+
+# ════════════════════════════════════════════════════════════════════════════════
+# PHASE 7 — COMMUNS & RESSOURCES (wiki de la Fabrique des Mobilités)
+# ════════════════════════════════════════════════════════════════════════════════
+elif st.session_state.phase == 9:
+    phase_header("10", "Communs & Ressources",
                  "Communs, projets, acteurs et connaissances du wiki de la Fabrique des Mobilités.")
 
     if require_problem():
@@ -2659,7 +2853,7 @@ elif st.session_state.phase == 8:
                             item.get("description", "")[:160],
                             ("Thèmes : " + ", ".join(item.get("themes", [])[:3])) if item.get("themes") else "",
                         ])
-            st.caption("Cochez « Retenir » pour ajouter une ressource à votre fiche finale (phase 13).")
+            st.caption("Cochez « Retenir » pour ajouter une ressource à votre fiche finale (phase 14).")
             contribute_box("wiki")
             st.button("✅ Continuer vers les solutions France Mobilités →", type="primary", on_click=next_phase)
         else:
@@ -2670,8 +2864,8 @@ elif st.session_state.phase == 8:
 # ════════════════════════════════════════════════════════════════════════════════
 # PHASE 8 — SOLUTIONS & ACTEURS (France Mobilités)
 # ════════════════════════════════════════════════════════════════════════════════
-elif st.session_state.phase == 9:
-    phase_header("10", "Solutions & Acteurs",
+elif st.session_state.phase == 10:
+    phase_header("11", "Solutions & Acteurs",
                  "Solutions déjà déployées en France et les acteurs qui les portent.")
 
     if require_problem():
@@ -2743,8 +2937,8 @@ elif st.session_state.phase == 9:
 # ════════════════════════════════════════════════════════════════════════════════
 # PHASE 9 — DONNÉES OUVERTES (data.gouv.fr + INSEE)
 # ════════════════════════════════════════════════════════════════════════════════
-elif st.session_state.phase == 10:
-    phase_header("11", "Données Ouvertes",
+elif st.session_state.phase == 11:
+    phase_header("12", "Données Ouvertes",
                  "Les données publiques pour objectiver le problème et suivre vos indicateurs.")
 
     if require_problem():
@@ -2808,8 +3002,8 @@ elif st.session_state.phase == 10:
 # ════════════════════════════════════════════════════════════════════════════════
 # PHASE 10 — FINANCEMENTS (Aides-territoires + Mission Transition Écologique)
 # ════════════════════════════════════════════════════════════════════════════════
-elif st.session_state.phase == 11:
-    phase_header("12", "Financements",
+elif st.session_state.phase == 12:
+    phase_header("13", "Financements",
                  "Les aides publiques ouvertes qui peuvent financer votre projet.")
 
     if require_problem():
@@ -2914,8 +3108,8 @@ elif st.session_state.phase == 11:
 # ════════════════════════════════════════════════════════════════════════════════
 # PHASE 11 — SYNTHÈSE & EXPORT
 # ════════════════════════════════════════════════════════════════════════════════
-elif st.session_state.phase == 12:
-    phase_header("13", "Synthèse & Export",
+elif st.session_state.phase == 13:
+    phase_header("14", "Synthèse & Export",
                  "Votre problème, et tout ce qui existe déjà pour vous aider à le traiter.")
 
     if require_problem():
@@ -2941,7 +3135,7 @@ elif st.session_state.phase == 12:
         retenus = list(st.session_state.retenus.values())
         idx = retenus_index()
         if not retenus:
-            st.warning("Vous n'avez retenu aucune ressource. Revenez aux phases 8 à 12 et cochez "
+            st.warning("Vous n'avez retenu aucune ressource. Revenez aux phases 8 à 13 et cochez "
                        "« Retenir » sur celles qui vous intéressent.")
         else:
             groupes: dict[str, list] = {}
@@ -3064,6 +3258,36 @@ Réponds UNIQUEMENT en JSON valide (aucun markdown) :
                             else:
                                 p.add_run(r.get("titre", ""))
                             p.add_run(f". {r.get('revue', '') or r.get('source', '')}.")
+                ps = st.session_state.pol_synthese or {}
+                if ps:
+                    sel_p = st.session_state.pol_results
+                    nump = {r["ref_id"]: i for i, r in enumerate(sel_p, 1)}
+
+                    def _cp(t):
+                        return re.sub(r"\[(p\d+)\]",
+                                      lambda m: f"[{nump[m.group(1)]}]" if m.group(1) in nump else "", t or "")
+                    doc.add_heading("Cadre de politiques publiques", level=1)
+                    if ps.get("message_cle"):
+                        doc.add_paragraph(_cp(ps["message_cle"]))
+                    for titre_p, cle in [("En vigueur", "en_vigueur"), ("En discussion en France", "en_discussion"),
+                                         ("Au niveau européen", "europe"), ("Opportunités", "opportunites"),
+                                         ("Contraintes et risques", "contraintes")]:
+                        if ps.get(cle):
+                            doc.add_heading(titre_p, level=2)
+                            for e in ps[cle]:
+                                doc.add_paragraph(_cp(e), style="List Bullet")
+                    if ps.get("a_surveiller"):
+                        doc.add_heading("À surveiller", level=2)
+                        doc.add_paragraph(_cp(ps["a_surveiller"]))
+                    if sel_p:
+                        doc.add_heading("Textes", level=2)
+                        for i, r in enumerate(sel_p, 1):
+                            p = doc.add_paragraph(f"[{i}] {r.get('source', '')} · {r.get('statut', '')} · "
+                                                  f"{r.get('date', '')} — ")
+                            if r.get("url"):
+                                docx_hyperlink(p, r.get("titre", ""), r["url"])
+                            else:
+                                p.add_run(r.get("titre", ""))
                 for titre_s, synth in [("Communs & ressources (wiki FabMob)", st.session_state.wiki_synthese),
                                        ("Solutions France Mobilités", st.session_state.fm_synthese),
                                        ("Données ouvertes", st.session_state.data_synthese),
@@ -3135,8 +3359,8 @@ Réponds UNIQUEMENT en JSON valide (aucun markdown) :
 # ════════════════════════════════════════════════════════════════════════════════
 # Balise canonical vers France Mobilités sur les pages qui affichent leurs solutions
 _fm_shown = (
-    (st.session_state.phase == 9 and st.session_state.fm_results)
-    or (st.session_state.phase == 12
+    (st.session_state.phase == 10 and st.session_state.fm_results)
+    or (st.session_state.phase == 13
         and any(r.get("origine") == "France Mobilités" for r in st.session_state.retenus.values()))
 )
 set_canonical(sources.FM_SOLUTIONS_PAGE if _fm_shown else None)
