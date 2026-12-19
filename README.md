@@ -82,7 +82,7 @@ AIDES_TERRITOIRES_API_KEY = "votre-clé"
 Sans cette clé, seules les aides Mission Transition Écologique sont cherchées.
 
 Option : le wiki de la Fabrique des Mobilités n'accepte que les robots autorisés. L'outil utilise
-par défaut le nom autorisé `XD-Chatbot`. S'il change, ajoutez dans les secrets :
+par défaut le nom autorisé 'à demander à gabriel'. S'il change, ajoutez dans les secrets :
 ```toml
 WIKI_USER_AGENT = "nouveau-nom"
 ```
